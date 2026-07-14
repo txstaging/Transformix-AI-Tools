@@ -82,14 +82,6 @@ img {
   opacity: 0.65;
 }
 
-@keyframes trusted-flow {
-  from {
-    transform: translateX(-280px);
-  }
-  to {
-    transform: translateX(calc(100vw + 280px));
-  }
-}
 @keyframes gradient-drift {
   0%,
   100% {
@@ -146,6 +138,9 @@ a:focus-visible,
   background-position: center;
   background-size: cover;
   overflow: hidden;
+}
+:root[data-theme="dark"] .hero {
+  background-blend-mode: multiply;
 }
 .hero::before {
   opacity: 0;
@@ -215,6 +210,9 @@ a:focus-visible,
 .nav-brand > img {
   width: 138px;
   height: auto;
+}
+:root[data-theme="dark"] .nav-brand > img {
+  filter: brightness(0) invert(1);
 }
 .nav-brand > span {
   width: 1px;
@@ -316,6 +314,7 @@ a:focus-visible,
   line-height: 1.2;
 }
 .marquee-frame {
+  position: relative;
   height: 82px;
   overflow: hidden;
   margin-top: 35px;
@@ -328,21 +327,28 @@ a:focus-visible,
   );
 }
 .logo-orbit {
-  position: relative;
-  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2400px;
   height: 82px;
+  transform: translateX(-50%);
 }
 .logo-floater {
-  --logo-slot: 0;
+  --phase: 0;
   position: absolute;
-  top: 7px;
+  top: 0;
   left: 0;
   width: 220px;
   height: 68px;
   display: grid;
   place-items: center;
-  animation: trusted-flow 34s linear infinite;
-  animation-delay: calc(var(--logo-slot) * -3.4s);
+  offset-path: path("M 0 41 L 2400 41");
+  offset-distance: calc(var(--phase) * 1%);
+  offset-anchor: 50% 50%;
+  offset-rotate: 0deg;
+  animation: curve-flow 34s linear infinite;
+  animation-delay: calc(var(--phase) * -0.34s);
 }
 .marquee-frame:hover .logo-floater {
   animation-play-state: paused;
@@ -352,6 +358,9 @@ a:focus-visible,
   height: 63px;
   object-fit: contain;
   filter: grayscale(1);
+}
+:root[data-theme="dark"] .logo-floater img {
+  filter: grayscale(1) brightness(0) invert(1);
 }
 
 .feature {
@@ -946,11 +955,25 @@ html[dir="ltr"] .feature-copy p {
   .trusted-section {
     padding: 42px 0;
   }
-  .logo-track {
-    gap: 48px;
+  .marquee-frame {
+    height: 72px;
+    margin-top: 28px;
   }
-  .logo-track img {
-    height: 48px;
+  .logo-orbit {
+    width: 1800px;
+    height: 72px;
+  }
+  .logo-floater {
+    width: 150px;
+    height: 62px;
+    offset-path: path("M 0 36 L 1800 36");
+    animation-duration: 22s;
+    animation-delay: calc(var(--phase) * -0.22s);
+    will-change: transform;
+  }
+  .logo-floater img {
+    max-width: 140px;
+    height: 52px;
   }
   .feature-inner {
     display: flex;
@@ -981,6 +1004,11 @@ html[dir="ltr"] .feature-copy p {
   .agents-scroller {
     margin-top: 24px;
     padding-inline: 18px;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    overflow: visible;
+    scroll-snap-type: none;
   }
   .agent-card {
     width: 150px;
@@ -993,12 +1021,34 @@ html[dir="ltr"] .feature-copy p {
     width: 150px;
     flex-basis: 150px;
   }
-  .agent-card-inner {
-    width: 500px;
+  .agent-card[data-expanded="true"] .agent-card-inner {
+    width: 100%;
   }
-  .agent-detail {
-    width: 350px;
-    flex-basis: 350px;
+  .agent-card[data-expanded="true"] .agent-rail {
+    width: 34%;
+    flex-basis: 34%;
+  }
+  .agent-card[data-expanded="true"] .agent-detail {
+    width: 66%;
+    min-width: 0;
+    flex: 1 1 66%;
+  }
+  .agent-card[data-expanded="true"] .detail-copy {
+    padding: 20px 13px 14px;
+  }
+  .agent-card[data-expanded="true"] .detail-copy h3 {
+    margin-block: 7px 8px;
+    font-size: 17px;
+  }
+  .agent-card[data-expanded="true"] .detail-points {
+    gap: 4px;
+  }
+  .agent-card[data-expanded="true"] .detail-points p {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+  .agent-card[data-expanded="true"] .glass-button {
+    margin-top: 10px;
   }
   .agent-rail strong {
     font-size: 64px;
@@ -1041,14 +1091,21 @@ html[dir="ltr"] .feature-copy p {
     animation: none !important;
   }
   .logo-orbit {
+    position: static;
     display: flex;
     align-items: center;
-    justify-content: space-around;
-    gap: 24px;
+    justify-content: center;
+    gap: 40px;
+    width: 100%;
+    transform: none;
   }
   .logo-floater {
     position: static;
+    offset-path: none;
     flex: 0 0 180px;
     animation: none !important;
+  }
+  .logo-floater[aria-hidden="true"] {
+    display: none;
   }
 }

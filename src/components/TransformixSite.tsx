@@ -272,7 +272,13 @@ export function TransformixSite() {
                 className="logo-floater"
                 key={`${logo}-${index}`}
                 aria-hidden={index >= trustedLogos.length}
-                style={{ "--logo-slot": index } as CSSProperties}
+                style={
+                  {
+                    "--phase":
+                      (index % trustedLogos.length) * 10 +
+                      (index >= trustedLogos.length ? 50 : 0),
+                  } as CSSProperties
+                }
               >
                 <Image
                   src={`/assets/${logo}`}
